@@ -9,6 +9,7 @@ gorseller/
 *.csv
 *.tsv
 *.xlsx
+!ornek/ornek-haftalik-rapor.xlsx
 *.xlsm
 *.jsonl
 findings.json

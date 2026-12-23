@@ -101,6 +101,8 @@ Sohbette özet, kararlar ve ana tablolar gelir. İki dosya da eklenir:
 | Kırılımlar | Yerleşim, yaş, cinsiyet, cihaz, bölge, saat, yeni ve mevcut müşteri |
 | Kontrol listesi | Önem sırasıyla sorunlar ve fırsatlar, kanıtı ve önerisiyle |
 
+**Örneğe bak:** [`ornek/ornek-haftalik-rapor.html`](ornek/ornek-haftalik-rapor.html) ve [`ornek/ornek-haftalik-rapor.xlsx`](ornek/ornek-haftalik-rapor.xlsx). Marka ve bütün rakamlar kurgusaldır. GitHub HTML dosyasını kod olarak gösterir; dosyayı indirip tarayıcıda aç.
+
 Kreatif tablosundan kısaltılmış bir örnek (kurgusal marka):
 
 | Kreatif | Durum | Harcama | Pay | İlk 3 sn | Tıklama oranı | Dönüşüm | Dönüşüm başı maliyet | Okuma |

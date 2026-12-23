@@ -84,7 +84,9 @@ def run(cfg, args, tabs):
     if level != 'campaign_daily':
         g = [x for x in group(wk, ['campaign', 'adgroup']) if x['cost'] > 0]; low = [x for x in g if x['conversions'] < cfg['learn_n']]; s = sum(x['cost'] for x in g); wc = sum(x['conversions'] for x in g); feed = max(1, int(wc // cfg['learn_n']))
         X['learning'] = dict(ad_sets=len(g), below=len(low), share_of_spend_below=sum(x['cost'] for x in low) / s if s else 0, weekly_conversions=wc, ad_sets_you_can_feed=feed, threshold=cfg['learn_n'])
-        if s and X['learning']['share_of_spend_below'] > .5 and len(g) > feed + 1:
+        sb = X['learning']['share_of_spend_below']
+        # second condition: far too many sets, even if one large set just clears the bar this week
+        if s and (sb > .5 and len(g) > feed + 1 or sb > .3 and len(g) >= 3 * feed):
             F.add('LRN-THIN', 'Too many %ss for the number of conversions' % cfg['unit'], 'P1' if len(g) >= 2 * feed + 2 else 'P2', .8, ['%d %ss share %.0f conversions a week; %d of them (%s of spend) got fewer than %d.' % (len(g), cfg['unit'], wc, len(low), pct(X['learning']['share_of_spend_below']), cfg['learn_n']),
                   'That volume properly feeds about %d. %s' % (feed, cfg['learn_note'])], 'Merge %ss that share country, goal and offer until about %d remain. Move the proven ads over with their post IDs so likes and comments stay.' % (cfg['unit'], feed),
                   impact={'kind': 'upside', 'low': s * 30 / 7 * .02, 'high': s * 30 / 7 * .12}, check=C['learning'], effort='medium', trap='Keep separate: different countries, margins, or a protected test budget.', rollback='Re-enable the paused %ss.' % cfg['unit'])

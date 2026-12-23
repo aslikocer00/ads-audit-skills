@@ -1,0 +1,24 @@
+# Denetim çıktıları ve hesap verisi: asla yükleme
+audit_out*/
+veriler/
+exports/
+*.csv
+*.tsv
+*.xlsx
+*.xlsm
+*.jsonl
+findings.json
+review.json
+
+# Gizli bilgiler
+.env
+.env.*
+google-ads.yaml
+credentials*.json
+client_secret*.json
+token*.json
+
+# Python ve sistem
+__pycache__/
+*.pyc
+.DS_Store

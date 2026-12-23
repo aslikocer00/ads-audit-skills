@@ -1,0 +1,84 @@
+-- Read-only GAQL pack. Field names checked against google-ads Python SDK protos (v25, v26) in Dec 2026.
+-- Replace {start}/{end} with YYYY-MM-DD. Money fields are in micros: divide by 1,000,000 (audit.py does this for *_micros columns).
+-- Save each result as CSV using the name in [brackets]; audit.py recognises the files from their columns.
+
+-- [customer] account settings, tagging and enhanced conversions
+SELECT customer.id, customer.descriptive_name, customer.currency_code, customer.time_zone, customer.auto_tagging_enabled, customer.tracking_url_template, customer.optimization_score, customer.conversion_tracking_setting.conversion_tracking_status, customer.conversion_tracking_setting.accepted_customer_data_terms, customer.conversion_tracking_setting.google_ads_conversion_customer FROM customer;
+
+-- [conversion_actions] what the bidder is being told to buy
+SELECT conversion_action.id, conversion_action.name, conversion_action.status, conversion_action.type, conversion_action.category, conversion_action.origin, conversion_action.primary_for_goal, conversion_action.include_in_conversions_metric, conversion_action.counting_type, conversion_action.click_through_lookback_window_days, conversion_action.view_through_lookback_window_days, conversion_action.value_settings.default_value, conversion_action.value_settings.always_use_default_value, conversion_action.attribution_model_settings.attribution_model, conversion_action.attribution_model_settings.data_driven_model_status FROM conversion_action WHERE conversion_action.status = 'ENABLED';
+
+-- [conversions_by_action] duplicates show up here as two actions tracking the same curve
+SELECT segments.date, segments.conversion_action_name, segments.conversion_action_category, metrics.conversions, metrics.all_conversions, metrics.conversions_value FROM customer WHERE segments.date BETWEEN '{start}' AND '{end}';
+
+-- [conversion_lag] sets the lag window: how many days until conversions are 95% complete
+SELECT segments.conversion_lag_bucket, metrics.conversions, metrics.conversions_value FROM customer WHERE segments.date BETWEEN '{start}' AND '{end}';
+
+-- [offline_uploads] health of offline conversion imports
+SELECT offline_conversion_upload_client_summary.client, offline_conversion_upload_client_summary.status, offline_conversion_upload_client_summary.total_event_count, offline_conversion_upload_client_summary.successful_event_count, offline_conversion_upload_client_summary.last_upload_date_time FROM offline_conversion_upload_client_summary;
+
+-- [campaign_settings] one row per campaign
+SELECT campaign.id, campaign.name, campaign.status, campaign.primary_status, campaign.primary_status_reasons, campaign.advertising_channel_type, campaign.advertising_channel_sub_type, campaign.bidding_strategy_type, campaign.bidding_strategy_system_status, campaign.target_cpa.target_cpa_micros, campaign.target_roas.target_roas, campaign.maximize_conversions.target_cpa_micros, campaign.maximize_conversion_value.target_roas, campaign.network_settings.target_search_network, campaign.network_settings.target_partner_search_network, campaign.network_settings.target_content_network, campaign.geo_target_type_setting.positive_geo_target_type, campaign.geo_target_type_setting.negative_geo_target_type, campaign.ai_max_setting.enable_ai_max, campaign.final_url_suffix, campaign_budget.amount_micros, campaign_budget.explicitly_shared, campaign_budget.has_recommended_budget FROM campaign WHERE campaign.status = 'ENABLED';
+
+-- [campaigns_daily] the backbone. Pull at least 60 days, 13 months where seasonality matters
+SELECT segments.date, campaign.id, campaign.name, campaign.advertising_channel_type, campaign.bidding_strategy_type, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value, metrics.all_conversions, metrics.search_impression_share, metrics.search_budget_lost_impression_share, metrics.search_rank_lost_impression_share, metrics.search_top_impression_share, metrics.search_absolute_top_impression_share FROM campaign WHERE segments.date BETWEEN '{start}' AND '{end}' AND metrics.impressions > 0;
+
+-- [search_terms] Search, Shopping and AI Max. match_source separates AI Max reach from your keywords
+SELECT campaign.name, ad_group.name, search_term_view.search_term, segments.search_term_match_type, segments.search_term_match_source, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value FROM search_term_view WHERE segments.date BETWEEN '{start}' AND '{end}' AND metrics.clicks > 0;
+
+-- [pmax_search_terms] campaign-level search terms, includes Performance Max
+SELECT campaign.name, campaign_search_term_view.search_term, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value FROM campaign_search_term_view WHERE segments.date BETWEEN '{start}' AND '{end}' AND campaign.advertising_channel_type = 'PERFORMANCE_MAX';
+
+-- [keywords] with Quality Score components
+SELECT campaign.name, ad_group.name, ad_group_criterion.keyword.text, ad_group_criterion.keyword.match_type, ad_group_criterion.status, ad_group_criterion.quality_info.quality_score, ad_group_criterion.quality_info.search_predicted_ctr, ad_group_criterion.quality_info.creative_quality_score, ad_group_criterion.quality_info.post_click_quality_score, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value FROM keyword_view WHERE segments.date BETWEEN '{start}' AND '{end}' AND ad_group_criterion.status = 'ENABLED';
+
+-- [negatives_campaign] campaign-level negatives
+SELECT campaign.name, campaign_criterion.keyword.text, campaign_criterion.keyword.match_type FROM campaign_criterion WHERE campaign_criterion.negative = TRUE AND campaign_criterion.type = 'KEYWORD' AND campaign.status = 'ENABLED';
+
+-- [negatives_shared] shared negative lists
+SELECT shared_set.name, shared_set.type, shared_criterion.keyword.text, shared_criterion.keyword.match_type FROM shared_criterion WHERE shared_set.type = 'NEGATIVE_KEYWORDS';
+
+-- [negatives_shared_links] a list that is attached to nothing blocks nothing
+SELECT campaign.name, shared_set.name, campaign_shared_set.status FROM campaign_shared_set;
+
+-- [ads] responsive search ads
+SELECT campaign.name, ad_group.name, ad_group_ad.ad.id, ad_group_ad.ad.type, ad_group_ad.ad_strength, ad_group_ad.policy_summary.approval_status, ad_group_ad.ad.final_urls, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value FROM ad_group_ad WHERE segments.date BETWEEN '{start}' AND '{end}' AND ad_group_ad.status = 'ENABLED';
+
+-- [asset_groups] Performance Max
+SELECT campaign.name, asset_group.name, asset_group.status, asset_group.primary_status, asset_group.primary_status_reasons, asset_group.ad_strength, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value FROM asset_group WHERE segments.date BETWEEN '{start}' AND '{end}';
+
+-- [pmax_channels] where Performance Max really spends (data exists from 2025-06-01)
+SELECT campaign.name, segments.ad_network_type, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value FROM campaign WHERE segments.date BETWEEN '{start}' AND '{end}' AND campaign.advertising_channel_type = 'PERFORMANCE_MAX';
+
+-- [products] SKU economics
+SELECT campaign.name, segments.product_item_id, segments.product_title, segments.product_brand, segments.product_type_l1, segments.product_custom_attribute0, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value FROM shopping_performance_view WHERE segments.date BETWEEN '{start}' AND '{end}';
+
+-- [product_status] eligible, limited and disapproved items
+SELECT shopping_product.item_id, shopping_product.title, shopping_product.status, shopping_product.availability, shopping_product.issues, metrics.impressions, metrics.clicks FROM shopping_product WHERE segments.date BETWEEN '{start}' AND '{end}';
+
+-- [geo] where people physically were vs what they were interested in
+SELECT campaign.name, geographic_view.country_criterion_id, geographic_view.location_type, segments.geo_target_region, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value FROM geographic_view WHERE segments.date BETWEEN '{start}' AND '{end}';
+
+-- [devices]
+SELECT campaign.name, segments.device, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value FROM campaign WHERE segments.date BETWEEN '{start}' AND '{end}';
+
+-- [hours]
+SELECT campaign.name, segments.day_of_week, segments.hour, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value FROM campaign WHERE segments.date BETWEEN '{start}' AND '{end}';
+
+-- [new_customers] only populated when the account can tell new from returning
+SELECT campaign.name, segments.new_versus_returning_customers, metrics.conversions, metrics.conversions_value FROM campaign WHERE segments.date BETWEEN '{start}' AND '{end}';
+
+-- [landing_pages]
+SELECT campaign.name, expanded_landing_page_view.expanded_final_url, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value FROM expanded_landing_page_view WHERE segments.date BETWEEN '{start}' AND '{end}';
+
+-- [placements] Display / Demand Gen / Video placements
+SELECT campaign.name, group_placement_view.placement, group_placement_view.placement_type, group_placement_view.display_name, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions FROM group_placement_view WHERE segments.date BETWEEN '{start}' AND '{end}';
+
+-- [change_history] last 30 days only, LIMIT is mandatory
+SELECT change_event.change_date_time, change_event.change_resource_type, change_event.resource_change_operation, change_event.changed_fields, change_event.user_email, change_event.client_type, campaign.name FROM change_event WHERE change_event.change_date_time >= '{start}' AND change_event.change_date_time <= '{end}' ORDER BY change_event.change_date_time DESC LIMIT 10000;
+
+-- [recommendations] what Google is pushing; read it to know which auto-apply changes to refuse
+SELECT recommendation.type, recommendation.campaign, recommendation.dismissed FROM recommendation;
+
+-- [auto_apply] recommendations that apply themselves
+SELECT recommendation_subscription.type, recommendation_subscription.status FROM recommendation_subscription;

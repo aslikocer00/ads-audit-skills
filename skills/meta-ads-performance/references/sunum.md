@@ -6,8 +6,10 @@ It works for any account. Slides appear only for reports that exist in the folde
 
 ## Make it
 
+The deck needs exports in one folder per platform. `perf.py` and `deck.py` read the same files.
+
 ```
-# 0. If there is a report by day, run audit.py first with the same --out. The deck then uses the same period, target and evidence rules.
+# 0. Optional: if the audit skill of the platform was run, give the same --out folder. The deck then uses its target and evidence rules.
 python3 scripts/deck.py <folder> --platform google --target-cpa <n> --brand "<terms>" --rivals "<names>" --out audit_out --template
 # 1. Fill in audit_out/sunum_yorum.json (next section)
 python3 scripts/deck.py <folder> --platform google --target-cpa <n> --brand "<terms>" --rivals "<names>" --out audit_out
@@ -85,6 +87,6 @@ Every file: CSV or Excel, any language. Cost **and** conversions in the same fil
 | Trend, ad groups, videos, wear, watching, ideas, click-to-sale, attribution | Ad level, by day, 60+ days: impressions, destination clicks, landing page views, conversions, 2 and 6-second views, views at 100%, VTA conversions |
 | Identity | By ad type or identity: Spark Ads against own account |
 | Placements, age and gender, operating system, regions, hours | One export per breakdown |
-| GMV Max | Comes from `audit.py --gmvmax --shop` |
+| GMV Max | Comes from the TikTok audit skill, `audit.py --gmvmax --shop` |
 
-The wear slide, and a broken step in click-to-sale, need `findings.json` from `audit.py` in the same `--out` folder.
+The wear slide, and a broken step in click-to-sale, need `findings.json` from the audit skill in the same `--out` folder.

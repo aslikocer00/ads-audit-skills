@@ -68,7 +68,6 @@ def run(broken, seed, tr=False):
         p = subprocess.run([sys.executable, os.path.join(HERE, 'audit.py')] + [os.path.join(d, f) for f in ('campaigns.csv', 'actions.csv', 'settings.csv', 'terms.csv', 'keywords.csv', 'negatives.csv', 'products.csv')] +
                            ['--backend', os.path.join(d, 'orders.csv'), '--target-cpa', str(T), '--brand', 'acme', '--lag-days', '5', '--days', '30', '--out', o], capture_output=True, text=True)
         if p.returncode: print(p.stderr); sys.exit(1)
-        if seed == 0: import deck; run.slides = deck.check(d, 'google', T)
         r = json.load(open(os.path.join(o, 'findings.json'), encoding='utf-8')); r['negs'] = open(os.path.join(o, 'negatives.csv'), encoding='utf-8-sig').read() if os.path.exists(os.path.join(o, 'negatives.csv')) else ''
         return r
 
@@ -88,5 +87,4 @@ if __name__ == '__main__':
     for k, v in hit.items(): print('  %-13s %-26s %d/%d' % (k, want[k], v, n)); bad += v < .8 * n
     print('Wasteful themes recovered:', ', '.join('%s %d/%d' % (k, v, n) for k, v in themes.items()))
     print('Urgent false alarms on healthy accounts:', fp or 'none'); bad += sum(fp.values()) > .4 * n
-    print('Presentation: %s' % ('%d slides built, invented number refused' % run.slides if run.slides else 'FAILED')); bad += not run.slides
     print('RESULT:', 'PASS' if not bad else 'CHECK NEEDED'); sys.exit(1 if bad else 0)

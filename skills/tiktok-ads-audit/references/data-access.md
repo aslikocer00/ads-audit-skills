@@ -35,10 +35,6 @@ Ask for screenshots of: Events Manager diagnostics and match quality, attributio
 
 One row per day: date, orders, net revenue, new customers if known. Orders from **all** channels.
 
-## Extra breakdowns for the presentation
-
-Age and gender, devices, regions, hours, landing pages and the rest are optional for the audit and useful for slides. `references/sunum.md` lists which export makes which slide. Use the same date range for all of them.
-
 ## Running
 
 ```

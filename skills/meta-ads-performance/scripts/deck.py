@@ -44,7 +44,10 @@ def suffix(numtext, kind):
         v, vow, hard = ('ı', 0, 0) if n == 0 else _W[n % 10] if n % 10 else _W[n % 100] if n % 100 else ('ü', 0, 0) if n % 1000 else ('i', 0, 0) if n % 1000000 else ('u', 0, 0)
     a = 'a' if v in 'ıu' else 'e'; pos = ('s' if vow else '') + v
     return {'i': pos, 'ini': pos + 'n' + v, 'inde': pos + 'nd' + a, 'in': ('n' if vow else '') + v + 'n', 'den': ('t' if hard else 'd') + a + 'n', 'e': ('y' if vow else '') + a}[kind]
-def sfx(s): return re.sub(r"(%?\d[\d.,]*\d|%?\d)( Mn| B)?'(ini|inde|in|i|den|e)(?=[\s.,;:)]|$)", lambda m: '%s%s\'%s' % (m[1], m[2] or '', suffix(m[1] + (m[2] or ''), m[3])), str(s))
+_CUR = {'e': 'ye', 'den': 'den', 'i': 'si', 'ini': 'sini', 'inde': 'sinde', 'in': 'nin'}
+def sfx(s):
+    s = re.sub(r"(?<=[\d\u00a0 ])(TL|₺)'(ini|inde|in|i|den|e)(?=[\s.,;:)]|$)", lambda m: "%s'%s" % (m[1], _CUR[m[2]]), str(s))      # TL'ye, TL'nin
+    return re.sub(r"(%?\d[\d.,]*\d|%?\d)( Mn| B)?'(ini|inde|in|i|den|e)(?=[\s.,;:)]|$)", lambda m: '%s%s\'%s' % (m[1], m[2] or '', suffix(m[1] + (m[2] or ''), m[3])), s)
 
 E = lambda s: html.escape(str(s if s is not None else ''), quote=True)
 # ------------------------------------------------------------------ numbers: everything printed is remembered, so text can be checked against it
@@ -140,7 +143,7 @@ class Deck:
     def tleg(d): return leg([(GOOD, '%s altında (kesin)' % ('Sınırın' if d.barsrc.startswith('izin') else 'Ortalamanın')), (CRIT, '%s üstünde (kesin)' % ('Sınırın' if d.barsrc.startswith('izin') else 'Ortalamanın')), (WARN, 'Üstünde görünüyor, kanıt az'), (NEU, 'Kanıt yetersiz')]) if d.bar else ''
     def add(d, key, eyebrow, title, panels, says, src, caps=(), call=None, wide=False, tail='', miss=None, act=None):
         title, says, act, caps, tail = sfx(title), sfx(says), sfx(act) if act else act, [sfx(c) for c in caps], sfx(tail); call = (call[0], sfx(call[1])) if call else None; panels = [(h, sfx(b)) for h, b in panels]
-        from report import values                                     # counts and names printed on the slide are also valid in its text
+        from adlib import values                                      # counts and names printed on the slide are also valid in its text
         shown = re.sub(r'<[^>]*?data-tip="([^"]*)"[^>]*>|<[^>]+>', r' \1 ', ' '.join([str(title), str(says), str(act or ''), str(miss or ''), ' '.join(caps), tail, call[1] if call else ''] + ['%s %s' % q for q in panels]))
         for tok in set(re.findall(r'\d[\d.,]*\d|\d', shown)): keep(*values(tok))
         d.s.append(dict(key=key, eyebrow=eyebrow, title=title, panels=panels, says=says, miss=miss or K.MISS.get(key.split(':')[0], ''), act=act or K.ACT.get(key.split(':')[0], ''), src=src, caps=list(caps), call=call, wide=wide, tail=tail, nums=set(Rec.cur))); Rec.cur = set()
@@ -364,7 +367,7 @@ class Deck:
             if len(g) > 2:
                 d.add('topads', cap(w) + 'lar', 'En büyük %s harcamanın %s\'ini alıyor; ' % (w, pct(g[0]['cost'] / T)) + (', '.join(['%s\'i kanıtlanmış %s' % (n0(len(v)), t) for v, t in ((ok, 'ucuz'), (bad, 'pahalı')) if v]) or 'maliyet farkları henüz kanıtlanmış değil'), [('Harcama', bars([(short(x['ad'], 34), x['cost'], 'var(--s1)', '%s · %s' % (tl(x['cost']), pct(x['cost'] / T))) for x in S], 44)), ('Dönüşüm başına maliyet · %s %s' % (d.barsrc, n0(d.bar)), bars([(short(x['ad'], 34), cp(x['cost'], x['conversions']) or 0, d.tone(x['cost'], x['conversions']), n0(cp(x['cost'], x['conversions']))) for x in S], 46) + d.tleg())], ('Sınırın kesin altında: %s. ' % ', '.join(nm(x) for x in ok[:4]) if ok else '') + ('Kesin üstünde: %s.' % ', '.join(nm(x) for x in bad[:4]) if bad else ''), D.src(t), wide=True)
                 d.wear(t, w); d.video(t, g, ck, w)
-                from social import concept
+                from adlib import concept
                 first = {}; [first.setdefault(concept(x['ad']), short(x['ad'], 34)) for x in g]; idea = lambda x: first[concept(x['ad'])]; cc = Counter(); [cc.update({idea(x): x['cost']}) for x in g]; k = cc.most_common(7); nr = Counter(idea(x) for x in g)
                 if len(cc) > 1: d.add('concepts', 'Fikir çeşitliliği', ('%s %s yalnız %s farklı fikirden geliyor; en büyüğü harcamanın %s\'i' % (n0(len(g)), w, n0(len(cc)), pct(k[0][1] / T)) if len(cc) < len(g) else 'Her %s ayrı bir fikir; en büyüğü harcamanın %s\'i' % (w, pct(k[0][1] / T))), [('Fikir başına harcama', donut([(a, v, COL[i % 8], tl(v)) for i, (a, v) in enumerate(k)], n0(len(cc)), 'fikir')), ('Fikir başına %s sayısı' % w, bars([(a, v, 'var(--s7)', n0(v)) for a, v in nr.most_common(8)], 46))], 'En çok para alan fikir "%s".' % k[0][0], D.src(t))
             if ck and sum(x['lpv'] for x in g): d.steps(t, g, ck)
@@ -494,7 +497,7 @@ def slide(x):
         E(x['key'].replace(':', '-')), E(x['eyebrow']), rich(x['title']), '<div class="grid%s">%s</div>' % (' hmw' if x['wide'] == 'hm' and len(x['panels']) > 1 else ' w21' if x['wide'] == '21' and len(x['panels']) == 2 else '', P) if P else '', x['tail'], '<div class="callout %s"><span>%s</span></div>' % (x['call'][0], rich(x['call'][1])) if x['call'] else '', rich(x['says']), rich(x['miss']), rich(x['act']), E(x['src']))
 NUM = re.compile(r'(?<![\w.,/-])(\d[\d.,]*\d|\d)(?![\w/]|-\d)')
 def stray(text, S):
-    from report import values
+    from adlib import values
     import bisect
     text = re.sub(r'(?<![\d.,:])(?:[0-3]?\d\.[01]\d(?:\.\d{4})?|[0-2]?\d:[0-5]\d)(?![.,]?\d)|\d{1,2}[–-]\d{1,2}(?=\s*(yaş|gün|hafta))', ' ', str(text))      # dates and times; 3.718 is a number, not a date
     out = []
@@ -544,7 +547,7 @@ def main():
         for t in tabs: print('  %-46s %6d rows  %s' % (os.path.basename(t.path)[:46], len(t.rows), ', '.join('%s=%s' % kv for kv in t.mapping.items())[:170])); [print('     WARNING', x) for x in t.warnings]
         return
     if not os.path.exists(rp): sys.exit('Run with --template first, then fill in sunum_yorum.json.')
-    R = json.load(open(rp, encoding='utf-8')); err, soft = [], []; Rec.cur = set(); [keep(v) for s in R.get('sources', []) for tok in re.findall(r'\d[\d.,]*\d|\d', str(s)) for v in __import__('report').values(tok)]; extra = set(Rec.cur); out = []; allnum = set(glob) | extra
+    R = json.load(open(rp, encoding='utf-8')); err, soft = [], []; Rec.cur = set(); [keep(v) for s in R.get('sources', []) for tok in re.findall(r'\d[\d.,]*\d|\d', str(s)) for v in A.values(tok)]; extra = set(Rec.cur); out = []; allnum = set(glob) | extra
     for x in d.s:
         allnum |= x['nums']; r = R['slides'].get(x['key'])
         if r is None: soft.append('%s is new since the template; using computed text' % x['key']); r = {}

@@ -21,10 +21,6 @@ def kind(t):
     if h('adgroup', 'cost') or h('campaign', 'cost'): return 'adsets_total'
     return 'unknown'
 
-VERSION = re.compile(r'^(v\d+|\d+|copy|kopya|kopyasi|copie|new|yeni|final|test|ver\d*|\d{1,2}(ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik)|q\d)$')
-def name_tokens(n): return [w for w in re.split(r'[^a-z0-9%]+', fold(n)) if w]
-def concept(n): return ' '.join(w for w in name_tokens(n) if not VERSION.match(w)) or fold(n)
-
 def run(cfg, args, tabs):
     T = defaultdict(list)
     for t in tabs: t.kind = kind(t); T[t.kind].append(t)

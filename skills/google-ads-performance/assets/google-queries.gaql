@@ -1,0 +1,46 @@
+-- Read-only GAQL for the weekly performance report. Field names checked against google-ads Python SDK protos (v25, v26) in Dec 2026.
+-- {start} = first day of the PREVIOUS period, {end} = last day of the CURRENT period, {start8} = 8 weeks before {end}.
+-- segments.week returns the Monday of each week, so two weeks come back as two rows per item. For periods that are not Monday-Sunday replace segments.week with segments.date.
+-- Save every response unchanged as .json (or .csv) in veriler/google/. perf.py recognises files from their columns, names do not matter.
+
+-- [campaigns_daily] REQUIRED: totals, trend, impression share
+SELECT segments.date, campaign.name, campaign.advertising_channel_type, campaign.bidding_strategy_type, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value, metrics.search_impression_share, metrics.search_budget_lost_impression_share, metrics.search_rank_lost_impression_share FROM campaign WHERE segments.date BETWEEN '{start8}' AND '{end}' AND metrics.impressions > 0;
+
+-- [ad_groups]
+SELECT segments.week, campaign.name, ad_group.name, ad_group.status, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value FROM ad_group WHERE segments.date BETWEEN '{start}' AND '{end}' AND metrics.impressions > 0;
+
+-- [asset_groups] Performance Max
+SELECT segments.week, campaign.name, asset_group.name, asset_group.ad_strength, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value FROM asset_group WHERE segments.date BETWEEN '{start}' AND '{end}' AND metrics.impressions > 0;
+
+-- [ads] CREATIVES: Search, Demand Gen, Display and Video ads
+SELECT segments.week, campaign.name, ad_group.name, ad_group_ad.ad.id, ad_group_ad.ad.name, ad_group_ad.ad.type, ad_group_ad.ad.responsive_search_ad.headlines, ad_group_ad.ad_strength, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value FROM ad_group_ad WHERE segments.date BETWEEN '{start}' AND '{end}' AND metrics.impressions > 0;
+
+-- [pmax_assets] CREATIVES in Performance Max: headlines, images, videos. Asset figures overlap, so they rank assets but do not add up to the campaign
+SELECT segments.week, campaign.name, asset_group.name, asset_group_asset.field_type, asset.name, asset.text_asset.text, asset.youtube_video_asset.youtube_video_title, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value FROM asset_group_asset WHERE segments.date BETWEEN '{start}' AND '{end}' AND metrics.impressions > 0;
+
+-- [search_assets] headlines and descriptions inside responsive search ads. Save this and pmax_assets in the same folder only if you want both in one table
+SELECT segments.week, campaign.name, ad_group.name, ad_group_ad_asset_view.field_type, asset.name, asset.text_asset.text, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions FROM ad_group_ad_asset_view WHERE segments.date BETWEEN '{start}' AND '{end}' AND metrics.impressions > 0;
+
+-- [keywords]
+SELECT segments.week, campaign.name, ad_group.name, ad_group_criterion.keyword.text, ad_group_criterion.keyword.match_type, ad_group_criterion.quality_info.quality_score, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value FROM keyword_view WHERE segments.date BETWEEN '{start}' AND '{end}' AND metrics.impressions > 0;
+
+-- [search_terms]
+SELECT segments.week, campaign.name, ad_group.name, search_term_view.search_term, segments.search_term_match_type, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value FROM search_term_view WHERE segments.date BETWEEN '{start}' AND '{end}' AND metrics.clicks > 0;
+
+-- [pmax_channels]
+SELECT segments.week, campaign.name, segments.ad_network_type, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value FROM campaign WHERE segments.date BETWEEN '{start}' AND '{end}' AND campaign.advertising_channel_type = 'PERFORMANCE_MAX';
+
+-- [devices]
+SELECT segments.week, campaign.name, segments.device, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value FROM campaign WHERE segments.date BETWEEN '{start}' AND '{end}';
+
+-- [hours]
+SELECT segments.week, campaign.name, segments.day_of_week, segments.hour, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions FROM campaign WHERE segments.date BETWEEN '{start}' AND '{end}';
+
+-- [age] not available for Performance Max
+SELECT segments.week, campaign.name, ad_group_criterion.age_range.type, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions FROM age_range_view WHERE segments.date BETWEEN '{start}' AND '{end}';
+
+-- [gender] not available for Performance Max
+SELECT segments.week, campaign.name, ad_group_criterion.gender.type, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions FROM gender_view WHERE segments.date BETWEEN '{start}' AND '{end}';
+
+-- [landing_pages]
+SELECT segments.week, campaign.name, expanded_landing_page_view.expanded_final_url, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions FROM expanded_landing_page_view WHERE segments.date BETWEEN '{start}' AND '{end}';

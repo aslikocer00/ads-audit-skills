@@ -1,7 +1,11 @@
 # Denetim çıktıları ve hesap verisi: asla yükleme
 audit_out*/
+sunum_out*/
+rapor/
+rapor_*/
 veriler/
 exports/
+gorseller/
 *.csv
 *.tsv
 *.xlsx
@@ -11,6 +15,9 @@ findings.json
 review.json
 sunum.html
 sunum_yorum.json
+rapor.html
+rapor.md
+yorum.json
 
 # Gizli bilgiler
 .env

@@ -35,10 +35,6 @@ Any language, CSV or Excel, 1.234,56 or 1,234.56. Name files as you like.
 
 One row per day: date, orders, net revenue, and new customers if known. Orders from **all** channels, not just Google. This one file is worth more than any other extra.
 
-## Extra breakdowns for the presentation
-
-Age and gender, devices, regions, hours, landing pages and the rest are optional for the audit and useful for slides. `references/sunum.md` lists which export makes which slide. Use the same date range for all of them.
-
 ## Running
 
 ```

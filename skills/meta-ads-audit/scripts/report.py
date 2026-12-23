@@ -7,7 +7,7 @@ the review has gaps: unaddressed urgent findings, verdicts without evidence, or 
 """
 import argparse, csv, html, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-from adlib import write_csv
+from adlib import write_csv, values
 L = {'en': dict(title='Ad account audit', verdict='Verdict', spend='Spend / 30 days', conv='Conversions / 30 days', cpa='Cost per conversion', bar='Allowed', roas='ROAS', waste='Recoverable waste / 30 days', health='Health', cover='Evidence coverage', none='not scored', actions='What to do', now='Now', week='This week', month='This month',
                 why='Why', do='Do', exp='Expected', first='Check first', proof='Proof it worked', undo='Undo', leave='Leave alone', unseen='Could not be checked', more='%d smaller checks also not seen; they are marked in the table below.', need='What would settle it', hyp='Hypotheses, not facts', test='Test', checks='All checks', method='How this was measured', dismissed='Findings set aside',
                 gate='Measurement problems come first. Until they are fixed, every CPA and ROAS below is provisional.', low='Less than 60% of the applicable checks could be judged, so no health score is given.', prov='Provisional: 60-80% of checks could be judged.', assumed='No target or margin was given. The bar is the account average, which finds weak spots but says nothing about profit.',
@@ -28,15 +28,6 @@ def load_checks(path):
     return out
 
 NUM = re.compile(r'(?<![\w.,/-])(\d[\d.,]*\d|\d)(?![\w/]|-\d)')
-def values(tok):
-    """Both readings of a number (1,234.5 and 1.234,5), each with the precision it was written to."""
-    v = {}
-    for a in (tok.replace(',', ''), tok.replace('.', '').replace(',', '.')):
-        try: x = float(a)
-        except ValueError: continue
-        dec = len(a.split('.')[1]) if '.' in a else 0; zeros = len(a) - len(a.rstrip('0')) if not dec and x else 0
-        v[x] = .505 * 10 ** (-dec if dec else zeros)
-    return v
 def known(data, out, review):
     S = set()
     def walk(o):

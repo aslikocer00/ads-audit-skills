@@ -83,7 +83,7 @@ SELECT recommendation.type, recommendation.campaign, recommendation.dismissed FR
 -- [auto_apply] recommendations that apply themselves
 SELECT recommendation_subscription.type, recommendation_subscription.status FROM recommendation_subscription;
 
--- ---- Extra breakdowns for the presentation (deck.py). The API has no auction insights report and no app-asset card: export those from the interface
+-- ---- Optional breakdowns
 -- [ad_groups] every ad group, including the ones that do not spend
 SELECT campaign.name, ad_group.name, ad_group.status, metrics.impressions, metrics.clicks, metrics.cost_micros, metrics.conversions, metrics.conversions_value FROM ad_group WHERE segments.date BETWEEN '{start}' AND '{end}' AND campaign.status = 'ENABLED';
 

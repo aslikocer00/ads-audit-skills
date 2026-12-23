@@ -636,6 +636,21 @@ def bleeders(rows, keys, ctx, phi, days, min_ratio=1.25, prob=.9, pool=None):
         if x['p_bad'] >= prob and x['excess'] > 0: out.append(x)
     return sorted(bayes_fdr(out, lambda x: x['p_bad']), key=lambda x: -x['excess']), sh
 
+def values(tok):
+    """Both readings of a number (1,234.5 and 1.234,5), each with the precision it was written to."""
+    v = {}
+    for a in (tok.replace(',', ''), tok.replace('.', '').replace(',', '.')):
+        try: x = float(a)
+        except ValueError: continue
+        dec = len(a.split('.')[1]) if '.' in a else 0; zeros = len(a) - len(a.rstrip('0')) if not dec and x else 0
+        v[x] = .505 * 10 ** (-dec if dec else zeros)
+    return v
+
+# Creative names without version numbers, so "Hook_A_v2" and "Hook_A_v3" count as one idea
+VERSION = re.compile(r'^(v\d+|\d+|copy|kopya|kopyasi|copie|new|yeni|final|test|ver\d*|\d{1,2}(ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik)|q\d)$')
+def name_tokens(n): return [w for w in re.split(r'[^a-z0-9%]+', fold(n)) if w]
+def concept(n): return ' '.join(w for w in name_tokens(n) if not VERSION.match(w)) or fold(n)
+
 def write_csv(path, rows, cols):
     with open(path, 'w', newline='', encoding='utf-8-sig') as f:
         w = csv.writer(f); w.writerow(cols)

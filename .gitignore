@@ -9,6 +9,8 @@ exports/
 *.jsonl
 findings.json
 review.json
+sunum.html
+sunum_yorum.json
 
 # Gizli bilgiler
 .env

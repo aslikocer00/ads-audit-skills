@@ -51,8 +51,10 @@ def build(d, broken, tr=False):
     for t in ('acme', 'acme çanta', 'acme mağaza'): terms.append([t, 'Marka', 500, 2500.0, pois(2500 / 55 if broken else 2500 / 170)])
     w(os.path.join(d, 'terms.csv'), ['Search term', 'Campaign', 'Clicks', 'Cost', 'Conversions'], terms)
     kw = [[h, 'Search Generic', 'Exact match', 3 if broken and i < 3 else 7, 'Below average' if broken and i < 3 else 'Average', 300, 2600.0, pois(2600 / 170)] for i, h in enumerate(heads)]
-    w(os.path.join(d, 'keywords.csv'), ['Keyword', 'Campaign', 'Match type', 'Quality Score', 'Landing page exp.', 'Clicks', 'Cost', 'Conversions'], kw)
-    w(os.path.join(d, 'negatives.csv'), ['Campaign', 'Negative keyword' if 0 else 'Keyword', 'Match type'], [['Search Generic', 'bot' if broken else 'kiralık', 'Phrase match']])
+    if tr:
+        for k in kw: k[2], k[4] = 'Tam eşleme', 'Ortalamanın altında' if 'Below' in k[4] else 'Ortalama'
+    w(os.path.join(d, 'keywords.csv'), ['Anahtar kelime', 'Kampanya', 'Eşleme türü', 'Kalite Puanı', 'Açılış sayfası deneyimi', 'Tıklamalar', 'Maliyet', 'Dönüşümler'] if tr else ['Keyword', 'Campaign', 'Match type', 'Quality Score', 'Landing page exp.', 'Clicks', 'Cost', 'Conversions'], kw)
+    w(os.path.join(d, 'negatives.csv'), ['Kampanya', 'Anahtar kelime', 'Eşleme türü'] if tr else ['Campaign', 'Keyword', 'Match type'], [['Search Generic', 'bot' if broken else 'kiralık', 'Sıralı eşleme' if tr else 'Phrase match'], ['Search Generic', 'deri', 'Tam eşleme' if tr else 'Exact match']])
     pr = [['sku%d' % i, 'Shopping', 4000, 90, 1500.0 if i < 4 else 700.0, pois((1500 if i < 4 else 700) / 175.0 if not broken or i > 3 else .15), 0] for i in range(40)]
     for r in pr: r[6] = float(r[5] * 800)
     w(os.path.join(d, 'products.csv'), ['Item ID', 'Campaign', 'Impr.', 'Clicks', 'Cost', 'Conversions', 'Conv. value'], pr)
@@ -66,6 +68,7 @@ def run(broken, seed, tr=False):
         p = subprocess.run([sys.executable, os.path.join(HERE, 'audit.py')] + [os.path.join(d, f) for f in ('campaigns.csv', 'actions.csv', 'settings.csv', 'terms.csv', 'keywords.csv', 'negatives.csv', 'products.csv')] +
                            ['--backend', os.path.join(d, 'orders.csv'), '--target-cpa', str(T), '--brand', 'acme', '--lag-days', '5', '--days', '30', '--out', o], capture_output=True, text=True)
         if p.returncode: print(p.stderr); sys.exit(1)
+        if seed == 0: import deck; run.slides = deck.check(d, 'google', T)
         r = json.load(open(os.path.join(o, 'findings.json'), encoding='utf-8')); r['negs'] = open(os.path.join(o, 'negatives.csv'), encoding='utf-8-sig').read() if os.path.exists(os.path.join(o, 'negatives.csv')) else ''
         return r
 
@@ -77,6 +80,7 @@ if __name__ == '__main__':
     for s in range(n):
         r = run(True, s, tr=s % 2 == 1); ids = {f['id'] for f in r['findings']}
         for k in want: hit[k] += k in ids
+        cf = [c['blocks_keyword'] for c in r['analysis'].get('negative_conflicts', [])]; bad += cf != ['erkek bot']      # exact negative "deri" must not block "deri ceket"
         for t in themes: themes[t] += t in fold(r['negs'])
         for f in run(False, 1000 + s)['findings']:
             if f['severity'] in ('P0', 'P1'): fp[f['id']] = fp.get(f['id'], 0) + 1
@@ -84,4 +88,5 @@ if __name__ == '__main__':
     for k, v in hit.items(): print('  %-13s %-26s %d/%d' % (k, want[k], v, n)); bad += v < .8 * n
     print('Wasteful themes recovered:', ', '.join('%s %d/%d' % (k, v, n) for k, v in themes.items()))
     print('Urgent false alarms on healthy accounts:', fp or 'none'); bad += sum(fp.values()) > .4 * n
+    print('Presentation: %s' % ('%d slides built, invented number refused' % run.slides if run.slides else 'FAILED')); bad += not run.slides
     print('RESULT:', 'PASS' if not bad else 'CHECK NEEDED'); sys.exit(1 if bad else 0)

@@ -1,6 +1,6 @@
 ---
 name: meta-ads-audit
-description: Deep Meta Ads (Facebook and Instagram) account audit that finds what is wrong, what it costs and what to do first, using statistical scripts instead of rules of thumb. Covers Pixel and Conversions API, attribution, learning phase and structure, creative fatigue and variety, hook and hold, losing ads, new vs existing customers, funnel breaks, incrementality and scaling. Use it whenever someone wants a Meta, Facebook or Instagram ads audit, a creative review, a reason why CPA, ROAS or sales changed, help deciding which ads to stop or scale, or a second opinion on an agency, even if they never say "audit". Also for "Meta denetimi", "Facebook reklam analizi", "Instagram reklamları neden pahalandı", "kreatif analizi", "hangi reklamı kapatayım". Not for a plain weekly numbers report.
+description: Deep Meta Ads (Facebook and Instagram) account audit that finds what is wrong, what it costs and what to do first, using statistical scripts instead of rules of thumb. Covers Pixel and Conversions API, attribution, learning phase and structure, creative fatigue and variety, hook and hold, losing ads, new vs existing customers, funnel breaks, incrementality and scaling. Use it whenever someone wants a Meta, Facebook or Instagram ads audit, a creative review, a reason why CPA, ROAS or sales changed, help deciding which ads to stop or scale, or a second opinion on an agency, even if they never say "audit". Also for "Meta denetimi", "Facebook reklam analizi", "Instagram reklamları neden pahalandı", "kreatif analizi", "hangi reklamı kapatayım". Also turns account exports, even weekly totals, into a Turkish slide presentation with one evaluated slide per report: "Meta sunumu hazırla", "bu raporları değerlendir". Not for copying numbers into a table.
 ---
 
 # Meta Ads audit
@@ -23,6 +23,7 @@ The scripts do the arithmetic, you do the judgement. That split matters because 
 | Request | Do |
 |---|---|
 | Full audit, "review my account" | All steps |
+| "Sunum", "slides", "evaluate these reports" | Read `references/sunum.md` and make the deck. With a report by day, do steps 1-5 first so the deck rests on the audit; with weekly totals only, go straight to the deck |
 | "Why did CPA go up / sales drop?" | Steps 1-3 with ads by day, then playbook section 1. Answer in chat |
 | "Which ads should I stop or scale?" | Steps 1-3, then losers.csv, winners.csv, fatigue.csv and playbook section 3 |
 | "Review my creatives" | Steps 1-3, then all of `references/creative.md`, ending in briefs |
@@ -58,6 +59,8 @@ python3 scripts/report.py --out audit_out --lang tr
 ```
 It produces `report.html`, `report.md` and `actions.csv`. If it refuses, fix what it lists.
 
+If they want slides, or will present the result to someone, also build the presentation with `scripts/deck.py` as described in `references/sunum.md`.
+
 ### 8. Hand over
 In the reply: the verdict, the top three actions with money and certainty, what to leave alone, and what you could not see. Attach the report and the creative briefs. Offer to write the first brief in full.
 
@@ -69,6 +72,6 @@ Strong: "One ad, UGC_Ayse, takes 53% of spend, and its click rate has been halvi
 
 ## Files
 
-- `scripts/audit.py` analysis, `scripts/economics.py` allowed CPA, `scripts/report.py` report with evidence checks, `scripts/selftest.py` proof it works
+- `scripts/audit.py` analysis, `scripts/economics.py` allowed CPA, `scripts/report.py` report with evidence checks, `scripts/deck.py` slide presentation, `scripts/selftest.py` proof it works
 - `assets/insights-queries.json` read-only API requests
-- `references/`: `method.md`, `checks.md`, `playbook.md`, `creative.md`, `platform-2026.md`, `data-access.md`
+- `references/`: `method.md`, `checks.md`, `playbook.md`, `creative.md`, `platform-2026.md`, `data-access.md`, `sunum.md`

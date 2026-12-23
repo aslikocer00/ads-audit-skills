@@ -75,7 +75,7 @@ def run(cfg, args, tabs):
             if a[u] and b[u]: fn.append(dict(step='%s -> %s' % (u, v), before=a[v] / a[u], after=b[v] / b[u], change=(b[v] / b[u]) / (a[v] / a[u]) - 1 if a[v] else None, p=rate_ratio_p(b[v], b[u], a[v], a[u], max(1.5, aphi))))
         X['funnel'] = fn; brk = [f for f in fn if f['change'] is not None and f['change'] < -.15 and f['p'] < .02]
         if brk:
-            w = min(brk, key=lambda f: f['change']); F.add('FUN-BREAK', 'One funnel step got clearly worse: ' + w['step'], 'P1', .85, '%s fell from %s to %s (%+.0f%%, p=%.3f). Other steps are listed in the analysis.' % (w['step'], pct(w['before'], 1), pct(w['after'], 1), w['change'] * 100, w['p']),
+            w = min(brk, key=lambda f: f['change']); F.add('FUN-BREAK', 'One funnel step got clearly worse: ' + w['step'], 'P1', .85, '%s fell from %s to %s (%+.0f%%, %s). Other steps are listed in the analysis.' % (w['step'], pct(w['before'], 1), pct(w['after'], 1), w['change'] * 100, 'p<0.001' if w['p'] < .001 else 'p=%.3f' % w['p']),
                   'Look for what changed on the site at that step: price, shipping cost, stock, form fields, payment provider, page version.', impact={'kind': 'upside', 'low': 0, 'high': b['cost'] * 30 / n * -w['change'] * .5}, check=C['funnel'], effort='medium', trap='If two neighbouring steps move in opposite directions, an event was redefined or is firing twice.')
         elif fn: F.mark(C['funnel'], 'pass', 'No funnel step worsened significantly between periods')
 
@@ -114,7 +114,7 @@ def run(cfg, args, tabs):
             if lb:
                 sc = defaultdict(float)
                 for x in lb: sc[x['campaign']] += x['excess']
-                F.add('AD-LOSE', '%d live %s are clearly too expensive' % (len(lb), 'ads' if level == 'ads_daily' else cfg['unit'] + 's'), 'P1', .9, ['%s: %s spent, %.0f conversions, CPA %s (%.0f%% sure)' % (x[k[-1]], M(x['cost']), x['conversions'], M(x['cpa']), min(99, x['p_bad'] * 100)) for x in lb[:6]],
+                F.add('AD-LOSE', '%d live %s%s clearly too expensive' % (len(lb), 'ad' if level == 'ads_daily' else cfg['unit'], ' is' if len(lb) == 1 else 's are'), 'P1', .9, ['%s: %s spent, %.0f conversions, CPA %s (%.0f%% sure)' % (x[k[-1]], M(x['cost']), x['conversions'], M(x['cpa']), min(99, x['p_bad'] * 100)) for x in lb[:6]],
                       'Turn these off once replacements are ready, so the budget does not pile onto the rest. Leave every other ad alone: the data does not yet prove they are bad.' + ''.join(' Exception: "%s" carries %s of spend. Do not switch it off in one go; launch replacements beside it and move the budget over in steps as they prove themselves.' % (x[k[-1]], pct(x['cost'] / total['cost'])) for x in lb if x['cost'] > .25 * total['cost']), impact={'kind': 'waste', 'low': sum(x['excess_low'] for x in lb), 'high': sum(x['excess_high'] for x in lb)}, check=C['losers'], scope=sc, rollback='Turn the ad back on.', table='losers.csv', trap='An expensive ad can still feed cheaper retargeting. If total results drop after switching off, turn it back on.')
         if not cb and not X.get('losers'): F.mark(C['losers'], 'pass', 'No campaign or ad is above target with 90% certainty')
         mg = sorted([c for c in camp if c['marginal_cpa'] and c['elasticity_high'] - c['elasticity_low'] < 1.2], key=lambda c: c['marginal_cpa'] / c['allowed_cpa'])

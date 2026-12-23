@@ -1,6 +1,6 @@
 ---
 name: google-ads-audit
-description: Deep Google Ads account audit that finds what is wrong, what it costs and what to do first, using statistical scripts instead of rules of thumb. Covers conversion tracking, bidding and targets, budgets, search terms and negatives, brand vs non-brand, AI Max, Performance Max, Shopping, landing pages and account safety. Use it whenever someone wants a Google Ads audit, account review, wasted-spend or negative-keyword analysis, a reason why CPA, ROAS or conversions changed, a second opinion on an agency, or advice on budgets and targets, even if they never say "audit". Also for "Google Ads denetimi", "hesap analizi", "neden CPA arttı", "bütçe nereye gidiyor", "arama terimleri analizi", "PMax çalışıyor mu". Not for a plain weekly numbers report.
+description: Deep Google Ads account audit that finds what is wrong, what it costs and what to do first, using statistical scripts instead of rules of thumb. Covers conversion tracking, bidding and targets, budgets, search terms and negatives, brand vs non-brand, AI Max, Performance Max, Shopping, landing pages and account safety. Use it whenever someone wants a Google Ads audit, account review, wasted-spend or negative-keyword analysis, a reason why CPA, ROAS or conversions changed, a second opinion on an agency, or advice on budgets and targets, even if they never say "audit". Also for "Google Ads denetimi", "hesap analizi", "neden CPA arttı", "bütçe nereye gidiyor", "arama terimleri analizi", "PMax çalışıyor mu". Also turns account exports, even weekly totals, into a Turkish slide presentation with one evaluated slide per report: "Google Ads sunumu hazırla", "bu raporları değerlendir". Not for copying numbers into a table.
 ---
 
 # Google Ads audit
@@ -22,6 +22,7 @@ The scripts do the arithmetic, you do the judgement. That split matters because 
 | Request | Do |
 |---|---|
 | Full audit, "review my account" | All steps |
+| "Sunum", "slides", "evaluate these reports" | Read `references/sunum.md` and make the deck. With a report by day, do steps 1-5 first so the deck rests on the audit; with weekly totals only, go straight to the deck |
 | "Why did CPA go up / sales drop?" | Steps 1-3 with campaigns by day, then section 1 or 2 of `references/playbook.md`. Answer in chat |
 | "Negatives", "search terms", "wasted spend" | Steps 1-3 with search terms and campaigns by day, then playbook section 5. Deliver the reviewed list |
 | "Is PMax / AI Max working?" | Channels, search terms with `--brand`, campaigns by day, then playbook section 3 or 4 |
@@ -54,6 +55,8 @@ python3 scripts/report.py --out audit_out --lang tr
 ```
 It produces `report.html`, `report.md` and `actions.csv`. If it refuses, fix what it lists.
 
+If they want slides, or will present the result to someone, also build the presentation with `scripts/deck.py` as described in `references/sunum.md`.
+
 ### 7. Hand over
 In the reply: the verdict, the top three actions with money and certainty, what to leave alone, and what you could not see. Attach the report and `negatives.csv`. Offer to draft the first change for approval.
 
@@ -65,6 +68,6 @@ Strong: "PMax spends 70,800 TRY a month at 448 TRY per sale against the 200 TRY 
 
 ## Files
 
-- `scripts/audit.py` analysis, `scripts/economics.py` allowed CPA, `scripts/report.py` report with evidence checks, `scripts/selftest.py` proof it works
-- `assets/queries.gaql` 27 read-only queries
-- `references/`: `method.md`, `checks.md`, `playbook.md`, `platform-2026.md`, `data-access.md`
+- `scripts/audit.py` analysis, `scripts/economics.py` allowed CPA, `scripts/report.py` report with evidence checks, `scripts/deck.py` slide presentation, `scripts/selftest.py` proof it works
+- `assets/queries.gaql` 32 read-only queries
+- `references/`: `method.md`, `checks.md`, `playbook.md`, `platform-2026.md`, `data-access.md`, `sunum.md`

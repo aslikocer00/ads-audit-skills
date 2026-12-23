@@ -56,6 +56,7 @@ def run(broken, seed, tr, keep=None):
                            (['--gmvmax', os.path.join(d, 'gmv.csv'), '--shop', os.path.join(d, 'shop.csv'), '--roi-target', '5'] if TIKTOK else []), capture_output=True, text=True)
         if p.returncode: print(p.stderr); sys.exit(1)
         if keep: print(p.stdout)
+        if seed == 0: import deck; run.slides = deck.check(d, 'tiktok' if TIKTOK else 'meta', T)
         return json.load(open(os.path.join(o, 'findings.json'), encoding='utf-8'))
 
 if __name__ == '__main__':
@@ -71,4 +72,5 @@ if __name__ == '__main__':
     print('Planted problems found (of %d accounts):' % n)
     for k, v in hit.items(): print('  %-11s %-30s %d/%d' % (k, want[k], v, n)); bad += v < .8 * n
     print('Urgent false alarms on healthy accounts:', fp or 'none'); bad += sum(fp.values()) > .4 * n
+    print('Presentation: %s' % ('%d slides built, invented number refused' % run.slides if run.slides else 'FAILED')); bad += not run.slides
     print('RESULT:', 'PASS' if not bad else 'CHECK NEEDED'); sys.exit(1 if bad else 0)

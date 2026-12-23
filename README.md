@@ -33,12 +33,28 @@ Claude'a normal cümleyle sor:
 - "Meta'da EBM neden arttı?"
 - "Hangi reklamı kapatayım?"
 - "GMV Max gerçekten satıyor mu?"
+- "Bu raporlardan sunum hazırla"
 
 Betikleri doğrudan da çalıştırabilirsin:
 
 ```bash
 python3 skills/google-ads-audit/scripts/audit.py veriler/ --target-cpa 250 --brand "marka" --backend siparisler.csv --out audit_out
 ```
+
+## Sunum
+
+Üç skill de rapor dosyalarından Türkçe bir sunum hazırlar. Her rapor bir slayt olur: başlıkta bulgu, altında grafikler ve üç soru: veri ne diyor, neyi kaçırıyoruz, ne yapmalı?
+
+```bash
+S=skills/google-ads-audit/scripts/deck.py          # Meta ve TikTok için kendi klasörlerindeki deck.py
+python3 $S veriler/ --platform google --target-cpa 250 --brand "marka" --rivals "rakip" --out audit_out --template
+# audit_out/sunum_yorum.json doldurulur (Claude bunu yapar), sonra:
+python3 $S veriler/ --platform google --target-cpa 250 --brand "marka" --rivals "rakip" --out audit_out
+```
+
+Sonuç tek dosyalık `sunum.html`: tarayıcıda açılır, ok tuşlarıyla ilerler, yazdırınca her slayt bir PDF sayfası olur. Haftalık toplamlar yeterlidir; gün kırılımı varsa trend ve yorulma slaytları da eklenir. Metindeki bir sayı veride yoksa sunum yazılmaz. Event ve funnel bölümü isteğe bağlıdır: `--funnel`.
+
+Hangi dosyanın hangi slaytı ürettiği `references/sunum.md` içinde.
 
 ## Gereken veri
 

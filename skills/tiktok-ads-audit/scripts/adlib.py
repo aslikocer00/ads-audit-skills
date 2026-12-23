@@ -36,24 +36,24 @@ ALIASES = {
     'ad': ['ad name', 'reklam adi', 'ad group ad ad id', 'ad id', 'reklam kimligi', 'ad'],
     'search_term': ['search term', 'search term view search term', 'campaign search term view search term', 'arama terimi'],
     'keyword': ['keyword', 'search keyword', 'ad group criterion keyword text', 'keyword text', 'anahtar kelime', 'arama anahtar kelimesi'],
-    'match_type': ['match type', 'search term match type', 'keyword match type', 'ad group criterion keyword match type', 'eslesme turu',
+    'match_type': ['match type', 'search term match type', 'keyword match type', 'ad group criterion keyword match type', 'esleme turu', 'eslesme turu', 'arama terimi esleme turu', 'arama anahtar kelimesi esleme turu',
                    'search keyword match type'],
     'match_source': ['search term match source', 'match source'],
     'channel_type': ['campaign advertising channel type', 'campaign type', 'kampanya turu'],
     'bid_strategy': ['campaign bidding strategy type', 'bid strategy type', 'bid strategy', 'bidding strategy type', 'teklif stratejisi turu'],
-    'network': ['ad network type', 'network', 'channel', 'ag', 'network with search partners'],
-    'device': ['device', 'impression device', 'device platform', 'cihaz'],
+    'network': ['ad network type', 'network', 'channel', 'ag', 'network with search partners', 'kanal', 'reklam agi'],
+    'device': ['device', 'impression device', 'device platform', 'cihaz', 'operating system', 'isletim sistemi'],
     'country': ['country', 'country territory', 'ulke', 'geographic view country criterion id'],
     'region': ['region', 'geo target region', 'bolge', 'province', 'city'],
     'location_type': ['geographic view location type', 'location type'],
-    'hour': ['hour', 'hour of the day', 'hour of day', 'saat', 'time of day'],
+    'hour': ['hour', 'start hour', 'baslangic saati', 'hour of the day', 'hour of day', 'saat', 'gunun saati', 'time of day', 'hourly stats aggregated by advertiser time zone', 'time of day ad account time zone'],
     'dow': ['day of week', 'day of the week', 'haftanin gunu'],
-    'age': ['age', 'age range', 'yas'],
-    'gender': ['gender', 'cinsiyet'],
+    'age': ['age', 'age range', 'yas', 'yas araligi', 'ad group criterion age range type'],
+    'gender': ['gender', 'cinsiyet', 'ad group criterion gender type'],
     'placement': ['placement', 'platform position', 'yerlesim', 'reklam alani'],
-    'platform': ['publisher platform', 'platform', 'placement type'],
+    'platform': ['publisher platform', 'platform', 'placement type', 'yerlesim turu', 'reklam alani turu'],
     'customer_type': ['audience segments', 'audience segment', 'new versus returning customers', 'user segment'],
-    'impressions': ['impressions', 'impr', 'gosterimler', 'gosterim sayisi', 'gosterim', 'gost'],
+    'impressions': ['impressions', 'impr', 'gosterimler', 'gosterim sayisi', 'gosterim', 'gost', 'gostr'],
     'link_clicks': ['link clicks', 'inline link clicks', 'inline link click', 'outbound clicks', 'baglanti tiklamalari', 'clicks destination', 'destination clicks'],
     'clicks': ['clicks', 'tiklamalar', 'tiklama sayisi', 'tiklama', 'interactions', 'clicks all', 'tiklamalar all'],
     'cost': ['cost', 'cost micros', 'amount spent', 'spend', 'maliyet', 'harcanan tutar', 'harcama', 'total cost'],
@@ -61,7 +61,7 @@ ALIASES = {
                     'donusumler', 'donusum sayisi', 'donusum', 'results', 'sonuclar', 'sonuc sayisi', 'conversion', 'leads', 'orders', 'siparisler'],
     'conv_value': ['purchases conversion value', 'website purchases conversion value', 'conversions value', 'conv value', 'conversion value',
                    'total conv value', 'total purchase value', 'total complete payment value', 'total complete payment rate',
-                   'donusum degeri', 'alisveris donusum degeri', 'satin alma donusum degeri', 'alisverislerin donusum degeri', 'gross revenue', 'gmv', 'revenue'],
+                   'donusum degeri', 'dons degeri', 'donusum deg', 'alisveris donusum degeri', 'satin alma donusum degeri', 'alisverislerin donusum degeri', 'gross revenue', 'gmv', 'revenue'],
     'all_conv': ['all conversions', 'all conv', 'tum donusumler'],
     'reach': ['reach', 'erisim'],
     'frequency': ['frequency', 'siklik'],
@@ -83,13 +83,13 @@ ALIASES = {
     'p100': ['video plays at 100%', 'video views at 100%', 'video views p100', '100% video views'],
     'avg_watch': ['video average play time', 'average play time per video view', 'average watch time per video view', 'average video play',
                   'average play time per user'],
-    'is_share': ['search impression share', 'arama agi gosterim payi', 'search impr share', 'arama ag gosterim payi', 'arama gosterim payi'],
-    'is_lost_budget': ['search budget lost impression share', 'search lost is budget', 'search lost impression share budget', 'arama agi kayip gosterim payi budget'],
-    'is_lost_rank': ['search rank lost impression share', 'search lost is rank', 'search lost impression share rank', 'arama agi kayip gosterim payi rank'],
+    'is_share': ['search impression share', 'arama agi gosterim payi', 'search impr share', 'arama ag gosterim payi', 'arama gosterim payi', 'arama gp', 'arama agi gp'],
+    'is_lost_budget': ['search budget lost impression share', 'search lost is budget', 'search lost impression share budget', 'arama agi kayip gosterim payi budget', 'arama kayip gosterim payi budget', 'arama agi kayip gp budget', 'arama kayip gp budget'],
+    'is_lost_rank': ['search rank lost impression share', 'search lost is rank', 'search lost impression share rank', 'arama agi kayip gosterim payi rank', 'arama kayip gosterim payi rank', 'arama agi kayip gp rank', 'arama kayip gp rank'],
     'qs': ['quality score', 'ad group criterion quality info quality score', 'kalite puani'],
-    'qs_ctr': ['ad group criterion quality info search predicted ctr', 'exp ctr', 'expected ctr', 'expected click through rate'],
-    'qs_ad': ['ad group criterion quality info creative quality score', 'ad relevance'],
-    'qs_lp': ['ad group criterion quality info post click quality score', 'landing page exp', 'landing page experience'],
+    'qs_ctr': ['ad group criterion quality info search predicted ctr', 'exp ctr', 'expected ctr', 'expected click through rate', 'beklenen tiklama orani', 'beklenen to'],
+    'qs_ad': ['ad group criterion quality info creative quality score', 'ad relevance', 'reklam alaka duzeyi', 'reklam alakasi'],
+    'qs_lp': ['ad group criterion quality info post click quality score', 'landing page exp', 'landing page experience', 'acilis sayfasi deneyimi', 'acilis sayfasi den'],
     'ad_strength': ['ad group ad ad strength', 'ad strength', 'asset group ad strength'],
     'budget': ['campaign budget amount micros', 'budget', 'daily budget', 'ad set budget', 'campaign budget', 'butce'],
     'target_cpa': ['campaign target cpa target cpa micros', 'campaign maximize conversions target cpa micros', 'target cpa', 'hedef ebm', 'cost cap', 'bid'],
@@ -99,7 +99,7 @@ ALIASES = {
     'status': ['campaign status', 'status', 'delivery', 'ad delivery', 'ad set delivery', 'delivery status', 'primary status', 'durum', 'yayin'],
     'body': ['body', 'primary text', 'text', 'ad text', 'caption', 'birincil metin'],
     'headline': ['headline', 'baslik'],
-    'url': ['landing page', 'website url', 'final url', 'expanded landing page view expanded final url', 'link'],
+    'url': ['landing page', 'website url', 'final url', 'expanded landing page view expanded final url', 'acilis sayfasi', 'nihai url', 'web sitesi url', 'web sitesi url si', 'link'],
     'created': ['created time', 'date created', 'ad created', 'launch date', 'create time', 'olusturulma tarihi'],
     'identity': ['identity type', 'ad type', 'spark ads', 'creative type', 'ad format', 'format'],
     'change_time': ['change event change date time', 'date time', 'change date time', 'tarih ve saat'],
@@ -107,7 +107,7 @@ ALIASES = {
     'change_type': ['change event change resource type', 'item changed', 'change type'],
     'user': ['change event user email', 'user', 'changed by', 'kullanici'],
     'lag_bucket': ['conversion lag bucket', 'days to conversion'],
-    'action_name': ['conversion action name', 'conversion action', 'donusum islemi'],
+    'action_name': ['conversion action name', 'conversion action', 'donusum islemi', 'donusum islemi adi'],
     'new_customers': ['new customers', 'first time customers', 'yeni musteriler', 'new customer orders'],
     'backend_orders': ['backend orders', 'store orders', 'shop orders'],
     'backend_revenue': ['backend revenue', 'store revenue', 'net sales', 'net revenue', 'total sales'],
@@ -117,6 +117,14 @@ TEXT_FIELDS = {'date', 'campaign', 'adgroup', 'ad', 'search_term', 'keyword', 'm
                'network', 'device', 'country', 'region', 'location_type', 'hour', 'dow', 'age', 'gender', 'placement', 'platform',
                'customer_type', 'qs_ctr', 'qs_ad', 'qs_lp', 'ad_strength', 'product', 'product_title', 'status', 'body', 'headline', 'url',
                'created', 'identity', 'change_time', 'changed', 'change_type', 'user', 'lag_bucket', 'action_name'}
+# Turkish interface values -> the English codes the checks look for
+_VALUES = {'match_type': (('tam esleme', 'EXACT'), ('sirali esleme', 'PHRASE'), ('genis esleme', 'BROAD')),
+           'channel_type': (('performans maksimum', 'PERFORMANCE_MAX'), ('maksimum performans', 'PERFORMANCE_MAX'), ('alisveris', 'SHOPPING'), ('uygulama', 'APP'), ('goruntulu', 'DISPLAY'), ('talep', 'DEMAND_GEN'), ('arama', 'SEARCH')),
+           'network': (('arama', 'Google Search'), ('goruntulu', 'Display'), ('alisveris', 'Shopping'), ('kesfet', 'Discover'))}
+_VALUES.update({k: (('altinda', 'BELOW_AVERAGE'), ('ustunde', 'ABOVE_AVERAGE'), ('ortalama', 'AVERAGE')) for k in ('qs_ctr', 'qs_ad', 'qs_lp')})
+def _english(field, value):
+    f = fold(value); return next((e for t, e in _VALUES[field] if t in f), value)
+
 _LOOKUP = {}
 for _c, _ks in ALIASES.items():
     for _i, _k in enumerate(_ks):
@@ -263,6 +271,15 @@ def parse_date(s, dayfirst=True):
     except ValueError: pass
     return None
 
+_WD = (('mon', 'pazartesi', 'pzt'), ('tue', 'sali', 'sal'), ('wed', 'carsamba', 'car'), ('thu', 'persembe', 'per'), ('fri', 'cuma', 'cum'), ('sat', 'cumartesi', 'cmt'), ('sun', 'pazar', 'paz'))
+def weekday(s):
+    """0 = Monday. Accepts Monday, MONDAY, Mon, Pazartesi, Pzt."""
+    f = fold(s).strip()
+    if not f or f[0].isdigit(): return None
+    for i, (en, tr, ab) in enumerate(_WD):
+        if f in (tr, ab, en) or (f.startswith(en) and f.endswith('day')): return i
+    return None
+
 class Table:
     def __init__(self, path, overrides=None, decimal=None):
         self.path, self.warnings, self.mapping, self.currency = path, [], {}, None
@@ -294,6 +311,9 @@ class Table:
             if c not in cols and lst:                                                         # everything is zero: keep the best match so zeros stay visible
                 j = next((j for _, j in sorted(lst) if j not in used), None)
                 if j is not None and any(j < len(r) and str(r[j]).strip() for r in body[:5000]): cols[c] = j; used.add(j); self.mapping[c] = hdr[j]
+        if 'date' in cols and 'dow' not in cols:                    # Google's "Day & hour" card writes weekday names under "Day"
+            v = [str(r[cols['date']]) for r in body[:200] if cols['date'] < len(r)]
+            if v and sum(weekday(x) is not None for x in v) > .8 * len(v): cols['dow'] = cols.pop('date'); self.mapping['dow'] = self.mapping.pop('date')
         for h in hdr:
             m = re.search(r'\((TRY|TL|USD|EUR|GBP|[A-Z]{3})\)', str(h))
             if m: self.currency = 'TRY' if m[1] == 'TL' else m[1]
@@ -318,7 +338,7 @@ class Table:
             get = lambda c: str(r[cols[c]]).strip() if cols[c] < len(r) else ''
             first = fold(r[0]) if r else ''
             if re.match(r'(total|toplam|grand total)\b', first) or (dims and any(re.match(r'(total|toplam)\s*[:-]', fold(get(c))) for c in dims[:4])): continue
-            row = {c: get(c) for c in dims}
+            row = {c: _english(c, get(c)) if c in _VALUES else get(c) for c in dims}
             if dims and not any(row.values()): continue
             ent = [c for c in ('campaign', 'adgroup', 'ad', 'search_term', 'keyword') if c in cols]
             if ent and not any(row[c] for c in ent): continue          # Meta and TikTok totals: names blank, dates filled
